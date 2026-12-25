@@ -125,7 +125,7 @@ function book(c, x, y, w, h, turn) {
 export const LOOKS = {
   // Curls parted in the middle, black sunglasses, goatee, a brown leather
   // jacket with a fleece collar, black jeans, and white high-tops. Works at
-  // EDrum Center, and brought some of it along.
+  // the drum place, and brought some of it along.
   logan: {
     shoulder: 21, waist: 14, hip: 13, arm: 5.6, leg: 7, headY: 34, rx: 11.5, ry: 15, big: 1.2, tee: 'K', sleeve: 'O', shorts: 'K', long: 'K', belt: 'K', boot: 'W', hightop: true, extra: ['extra', 'extra2'],
     poses: {

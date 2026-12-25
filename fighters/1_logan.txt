@@ -27,7 +27,7 @@
 ;   gleam 1               his jaw catches the light
 ; Only five fighters fit on the cartridge. Spare ones wait in bench/.
 name LOGAN
-from EDrum Center
+from The drum place
 record Topfragger, he says
 colors 36 17 16 07 2B
 song brawl
