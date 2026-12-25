@@ -1,0 +1,37 @@
+; On the bench. To bring the Prof back, swap this with one of the numbered files,
+; keeping the number: 4_prof.txt. The format is explained in 1_logan.txt.
+; All tricks. Feints, then quick jabs.
+name PROF. POP QUIZ
+from Room 101, always
+record 30-2, tenured
+colors 37 27 16 18 22
+song kitchen
+hearts 18
+downs 3
+health 68 52 36
+guard 40
+combo 3
+
+move quiz: jab either wind 27 hurt 22 open 56 star 8
+move trick: feint either wind 22
+move essay: hook either wind 30 hurt 30 open 64 star 8
+move final: upper wind 32 hurt 42 open 72 star 8 noblock
+move actually: taunt wind 38 open 50
+
+calm: high wait 50 trick quiz low wait 40 quiz quiz high wait 40 actually trick essay low wait 40 final high wait 30 quiz essay
+angry: low wait 30 quiz trick quiz high wait 30 essay quiz actually low wait 20 trick trick final high wait 30 essay essay
+
+[intro]
+PROF: Clear your desk, Landon. This will count for ninety percent of your grade.
+LANDON: Is it open book?
+PROF: It is open glove.
+[corner1]
+COACH: Half of what he throws is a trick question. Wait for the glove to come forward!
+PROF: I did mention this in the syllabus.
+[corner2]
+COACH: When he holds up a finger to correct you, correct him first.
+[beaten]
+PROF: Full marks. I shall... round you up.
+LANDON: To the nearest knockout?
+[won]
+PROF: See me after class.

@@ -1,0 +1,38 @@
+; Zac. Silent but deadly, until somebody brings up an ology.
+name ZAC
+from The thrift store, somehow
+record Silent but deadly
+colors 36 17 16 00 38
+song kitchen
+hearts 20
+downs 3
+health 64 48 32
+guard 25
+combo 4
+
+move quick: jab either wind 34 hurt 20 open 66 star 10
+move deadly: hook either wind 36 hurt 28 open 74 star 10
+move actually: throw wind 56 hurt 38 open 84 star 10 noblock
+move debate: taunt wind 46 open 56
+move silent: feint either wind 26
+
+calm: low wait 60 quick high wait 50 silent quick low wait 50 deadly debate high wait 40 actually low wait 60 quick deadly
+angry: high wait 40 quick quick low wait 30 silent deadly debate wait 30 actually high wait 40 deadly quick wait 30 actually
+
+[intro]
+ZAC: ...
+LANDON: Not a big talker, huh? So, psychology is mostly made up, right?
+ZAC: Okay. First of all.
+[corner1]
+COACH: He fakes! If he pulls back and nothing comes, keep your cool. The real one's right behind it.
+ZAC: ...
+[corner2]
+COACH: If you hear WELL, ACTUALLY, dodge! You can't block a book that big. But bring up Marvel movies and he'll stop to debate. Then hit him!
+ZAC: Philosophically, did that punch even land?
+[beaten]
+ZAC: ...Good fight.
+LANDON: Hold on. Is that jacket Balenciaga?
+ZAC: Thrifted it. Four dollars.
+LANDON: HOW?
+[won]
+ZAC: I had a nine-part rebuttal ready, but the book covers it.

@@ -1,0 +1,36 @@
+; Matthew, a genius with an oboe problem. His hooks teach you to duck.
+name MATTHEW
+from AKA OboeGodBadSolo
+record 34 ACT, 0-1 oboe
+colors 36 17 16 02 21
+song brawl
+hearts 22
+downs 3
+health 56 40 28
+guard 15
+combo 5
+
+move reed: jab either wind 38 hurt 14 open 74 star 12
+move sharp: hook right wind 42 hurt 20 open 84 star 12
+move flat: hook left wind 42 hurt 20 open 84 star 12
+move bow: taunt wind 60 open 64
+move solo: blast wind 50 hurt 28 open 90 star 12 noblock
+
+calm: high wait 70 reed low wait 40 reed high wait 60 sharp wait 50 bow low wait 40 flat high wait 50 solo wait 40 reed reed
+angry: low wait 40 sharp flat high wait 50 reed bow wait 30 solo low wait 40 reed sharp wait 40 solo
+
+[intro]
+MATTHEW: I got a 34 on the ACT. I've already solved this fight.
+LANDON: Did you solve the oboe solo?
+MATTHEW: That was EIGHTH GRADE!
+[corner1]
+COACH: Those wide hooks follow you! Tap Down twice to duck under them.
+MATTHEW: It's simple geometry. You wouldn't get it.
+[corner2]
+COACH: When that oboe touches his lips, dodge! You can't block a noise that bad. And when he takes a bow, pop him!
+MATTHEW: They'll remember me for my genius. They will!
+[beaten]
+MATTHEW: The reed was dry. Anyone would have squeaked.
+LANDON: We all heard it, OboeGodBadSolo.
+[won]
+MATTHEW: Please hold your applause. I shall now play my victory solo.

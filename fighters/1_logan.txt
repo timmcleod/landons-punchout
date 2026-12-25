@@ -1,0 +1,63 @@
+; The first opponent: Logan, topfragger. This file also explains the format.
+;   name, from, record    shown before the fight
+;   colors                NES color codes: skin, shaded skin, gloves, trunks, and the ring's canvas
+;   song                  from songs/
+;   hearts N              punches Landon can waste before getting tired
+;   downs N               stays down for good after this many knockdowns
+;   health A B C          what he gets back after knockdown 1, 2, 3 (96 is full)
+;   guard N               percent of punches he blocks even where he looks open
+;   combo N               most hits in a row while he is stunned
+;   move NAME: ...        something he does:
+;     jab, hook, upper      the punch; a hook follows you, so duck it
+;     blast                 an awful noise; like an uppercut, but it rattles the ring
+;     throw                 a shout, then something huge; needs an "extra" pose
+;     drum                  like throw, but the drumming first slows Landon down
+;     mog                   a look so strong that Landon freezes
+;     taunt, feint          no punch at all; hit a taunt for a star
+;     left, right, either   which of his gloves, as seen on the screen
+;     wind N                frames of warning, 60 a second; smaller is harder
+;     hurt N                damage, out of Landon's 96
+;     open N                frames he is stunned after missing
+;     star N                hit him this many frames before the punch for a star
+;     noblock, noduck       holding Down, or ducking, does not help
+;   calm: / angry:        what he does, in order, forever; angry starts after
+;                         a knockdown. "wait N" stands around; "high" and
+;                         "low" are where he holds his gloves meanwhile
+;   NAME: words           under [intro], [corner1], [corner2], [beaten], [won]
+;   gleam 1               his jaw catches the light
+; Only five fighters fit on the cartridge. Spare ones wait in bench/.
+name LOGAN
+from EDrum Center
+record Topfragger, he says
+colors 36 17 16 07 2B
+song brawl
+hearts 25
+downs 2
+health 50 30
+guard 5
+combo 6
+
+move snare: jab either wind 52 hurt 9 open 90 star 16
+move crash: hook right wind 60 hurt 12 open 90 star 16
+move afk: taunt wind 95 open 80
+move edrum: drum wind 100 hurt 18 open 100 star 14
+
+calm: high wait 100 snare low wait 90 snare high wait 60 afk low wait 80 crash high wait 70 edrum wait 80 snare
+angry: high wait 60 snare wait 40 snare low wait 70 afk high wait 50 edrum low wait 60 crash
+
+[intro]
+LOGAN: You're looking at the topfragger. Pick any game. I'm good at all of them.
+LANDON: This one's boxing, Logan.
+LOGAN: Cool. What button is punch?
+[corner1]
+COACH: Watch his gloves! When one goes back, dodge, then let him have it.
+LOGAN: I'm just warming up. Like a drum solo.
+[corner2]
+COACH: His drumming slows you down, so dodge that drum early! And when he stops to play his game, hit him for a star. Press Start to throw it!
+LOGAN: Hang on, I can't pause. It's online.
+[beaten]
+LOGAN: That was lag. You all saw the lag.
+LANDON: Mrs. McLeod says you're a slacker.
+LOGAN: Tell her I'm on break.
+[won]
+LOGAN: Topfragger! Somebody clip that and send it to Mrs. McLeod.

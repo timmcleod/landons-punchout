@@ -1,0 +1,38 @@
+; On the bench. To bring the Dean back, move this up a folder as 5_dean.txt.
+; The format is explained in 1_logan.txt.
+; The champion.
+name DEAN SLAMMER
+from The top floor
+record 99-0, 99 expelled
+colors 36 17 28 06 10
+song champion
+hearts 16
+downs 4
+health 80 64 52 40
+guard 50
+combo 3
+
+move jab: jab either wind 23 hurt 26 open 48 star 6
+move expel: hook either wind 26 hurt 36 open 56 star 6
+move diploma: upper wind 28 hurt 56 open 66 star 6 noblock
+move notice: feint either wind 18
+move speech: taunt wind 34 open 44
+
+calm: high wait 50 jab jab low wait 40 expel high wait 40 notice jab low wait 30 diploma wait 50 speech high wait 30 jab expel jab
+angry: low wait 30 expel expel high wait 30 notice diploma low wait 30 jab jab jab speech high wait 20 diploma wait 20 notice expel jab
+
+[intro]
+DEAN: Four of my best, flat on the canvas. Do you know what I do to troublemakers?
+LANDON: Write a strongly worded letter?
+DEAN: I AM the letter.
+[corner1]
+COACH: He's fast, but he's not magic. Watch the gloves. Dodge the straight ones, duck the wide ones.
+DEAN: Your financial aid is under review.
+[corner2]
+COACH: This is it, Landon! Save your stars for when he's stunned.
+DEAN: Nobody has ever made it to round three.
+[beaten]
+DEAN: Impossible. Nobody graduates... without going through me...
+LANDON: Yeah. I just did.
+[won]
+DEAN: Enjoy your fifth year.

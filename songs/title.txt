@@ -1,0 +1,26 @@
+; Title screen and ending. This file also explains the format.
+;   speed N          frames per step (60 frames a second); smaller is faster
+;   voices A B       sound of p1 and p2: pluck, soft, lead, bell, stab, or pad
+;   [NAME]           a pattern, with a line for each part it uses:
+;     p1 p2          the two melody channels
+;     tri            bass (the triangle channel)
+;     drm            drums: k kick, s snare, h hat, o crash, t tom
+;   order A A B      how the patterns play; the song then loops
+; Each step is a note (d4, f#4), "." to hold it, or "-" for silence. Short
+; lines repeat to fill the pattern.
+speed 7
+voices lead stab
+[A]
+p1 g4 . . g4 c5 . . . e5 . . d5 c5 . d5 . e5 . . e5 g5 . . . e5 . d5 . c5 . - -
+p2 c4 - e4 - g4 - e4 - c4 - e4 - g4 - e4 - c4 - e4 - g4 - e4 - g3 - b3 - d4 - b3 -
+tri c2 - c2 c2 - - c2 - c2 - c2 c2 - - c2 - a1 - a1 a1 - - a1 - g1 - g1 g1 - - g1 -
+drm k - h - s - h k k - h - s - h h
+[B]
+p1 a4 . . a4 c5 . . . f5 . . e5 d5 . c5 . b4 . . c5 d5 . . . g5 . . . . . - -
+p2 f3 - a3 - c4 - a3 - f3 - a3 - c4 - a3 - g3 - b3 - d4 - b3 - g3 - b3 - d4 - f4 -
+tri f1 - f1 f1 - - f1 - f1 - f1 f1 - - f1 - g1 - g1 g1 - - g1 - g1 - a1 - b1 - g1 -
+drm k - h - s - h k k - h - s - s s
+[I]
+tri c2 - c2 c2 - - c2 - g1 - g1 g1 - - g1 -
+drm k - h - s - h k k - k - s s s s
+order I A B A B

@@ -1,0 +1,35 @@
+; On the bench. To bring Snooze back, swap this with one of the numbered files,
+; keeping the number: 1_snooze.txt. The format is explained in 1_logan.txt.
+name SNOOZE MCGEE
+from Dorm room 214
+record 0-7, 7 naps
+colors 36 26 16 12 2B
+song brawl
+hearts 25
+downs 2
+health 50 30
+guard 5
+combo 6
+
+move jab: jab either wind 52 hurt 9 open 90 star 16
+move swing: hook right wind 60 hurt 12 open 90 star 16
+move yawn: taunt wind 95 open 80
+move pillow: upper wind 62 hurt 16 open 100 star 18
+
+calm: high wait 100 jab low wait 90 jab high wait 60 yawn low wait 80 swing high wait 80 jab
+angry: high wait 60 jab wait 40 jab low wait 70 yawn high wait 50 pillow low wait 60 swing
+
+[intro]
+SNOOZE: Mmf... is it Tuesday?
+LANDON: It's your fight, man. The bell rang ten minutes ago.
+SNOOZE: Five more minutes.
+[corner1]
+COACH: Watch his gloves! When one goes back, dodge, then let him have it.
+SNOOZE: Was that the alarm?
+[corner2]
+COACH: He yawns like a garage door. Hit him mid-yawn and you'll earn a star. Press Start to throw it!
+[beaten]
+SNOOZE: Finally... a nap... on the floor...
+LANDON: Sweet dreams, buddy.
+[won]
+SNOOZE: I won? I thought I was dreaming.

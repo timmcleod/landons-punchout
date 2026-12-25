@@ -1,0 +1,8 @@
+; Somebody is on the canvas.
+speed 6
+voices pad pluck
+[A]
+p1 e3 . . . . . . . f3 . . . . . . .
+tri e2 - - - e2 - - - f2 - - - f2 - - -
+drm s - s - s s s s
+order A

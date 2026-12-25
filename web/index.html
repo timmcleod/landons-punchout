@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<title>Landon's Punchout</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #140a26; color: #efe6ff;
+    font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  #screen { position: relative; background: #000; }
+  #screen canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #start {
+    position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer;
+    background: #3d00b1; color: #fff; font: inherit; font-size: 20px;
+  }
+  p { margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<div id="screen"><canvas id="canvas" width="256" height="240"></canvas><button id="start">Press any key to play</button></div>
+<p>Dodge: left / right &nbsp; Block: hold Down &nbsp; Duck: tap Down twice<br>Punch: Z left, X right &nbsp; Hold Up to aim at the face &nbsp; Star punch: Enter or Space<br>Pause: P &nbsp; Mute: M</p>
+<script src="jsnes.min.js"></script>
+<script src="rom.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

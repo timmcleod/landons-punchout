@@ -1,0 +1,37 @@
+; On the bench. To bring the Chef back, swap this with one of the numbered files,
+; keeping the number: 3_chef.txt. The format is explained in 1_logan.txt.
+; Dining hall. Slow, heavy, and hits like a tray of lasagna.
+name CHEF MYSTERY
+from The dining hall
+record 21-4, 1 inspection
+colors 36 26 16 1A 38
+song kitchen
+hearts 20
+downs 3
+health 64 48 32
+guard 25
+combo 4
+
+move ladle: jab either wind 34 hurt 20 open 66 star 10
+move tray: hook either wind 36 hurt 28 open 74 star 10
+move special: upper wind 40 hurt 38 open 84 star 10 noblock
+move order: taunt wind 46 open 56
+move sample: feint either wind 26
+
+calm: low wait 60 ladle high wait 50 sample ladle low wait 50 tray order high wait 40 special low wait 60 ladle tray
+angry: high wait 40 ladle ladle low wait 30 sample tray order wait 30 special high wait 40 tray ladle
+
+[intro]
+CHEF: Hungry, Landon? Tonight's special is knuckles.
+LANDON: What was last night's?
+CHEF: Do not ask what was last night's.
+[corner1]
+COACH: He fakes! If he pulls back and nothing comes, keep your cool. The real one's right behind it.
+CHEF: You will finish your plate!
+[corner2]
+COACH: You can't block that uppercut. Get out of its way, then feed him four.
+[beaten]
+CHEF: It was... turkey. It was always turkey.
+LANDON: Nobody believed that, Chef.
+[won]
+CHEF: Compliments to the chef. That's me.

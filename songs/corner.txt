@@ -1,0 +1,11 @@
+; Before a fight and between rounds.
+speed 8
+voices pluck pad
+[A]
+tri g1 - - g1 - a#1 - c2 - - c2 - d2 - f2 -
+drm h - h h s - h -
+[B]
+p1 g4 - - a#4 - g4 - - c5 - a#4 g4 - - f4 -
+tri g1 - - g1 - a#1 - c2 - - c2 - d2 - f2 -
+drm k - h h s - h -
+order A A B A B B

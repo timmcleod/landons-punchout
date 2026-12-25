@@ -1,0 +1,38 @@
+; On the bench. To bring the Sergeant back, swap this with one of the numbered
+; files, keeping the number: 2_sarge.txt. The format is explained in 1_logan.txt.
+; Campus parking enforcement. His hooks teach you to duck.
+name SGT. TOWAWAY
+from Parking Lot C
+record 12-6, 9,041 tickets
+colors 17 07 16 02 21
+song brawl
+hearts 22
+downs 3
+health 56 40 28
+guard 15
+combo 5
+
+move jab: jab either wind 38 hurt 14 open 74 star 12
+move boot: hook right wind 42 hurt 20 open 84 star 12
+move lboot: hook left wind 42 hurt 20 open 84 star 12
+move whistle: taunt wind 60 open 64
+move tow: upper wind 46 hurt 28 open 90 star 12 noblock
+
+calm: high wait 70 jab low wait 40 jab high wait 60 boot wait 50 whistle low wait 40 lboot high wait 40 jab jab
+angry: low wait 40 boot lboot high wait 50 jab whistle wait 30 tow low wait 40 jab boot
+
+[intro]
+SARGE: You're parked in a fire lane.
+LANDON: I walked here.
+SARGE: Then you're standing in one.
+[corner1]
+COACH: Those wide hooks follow you! Tap Down twice to duck under them.
+SARGE: That's a warning. Next one's a fine.
+[corner2]
+COACH: When he blows that whistle, his hands are down. Pop him!
+SARGE: I've towed bigger cars than you.
+[beaten]
+SARGE: Fine. You can have the good spot. Till five.
+LANDON: Worth it.
+[won]
+SARGE: That'll be forty dollars.

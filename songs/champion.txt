@@ -1,0 +1,23 @@
+; The champion.
+speed 5
+voices lead stab
+[A]
+p2 c3 - c3 - d#3 - c3 - f#3 - f3 - d#3 - c3 -
+tri c2 c2 - c2 c2 - c2 - c2 c2 - c2 d#2 - c#2 -
+drm k - h k s - h - k k h k s - h h
+[B]
+p1 c4 . . . d#4 . . . g4 . . . f#4 . f4 . d#4 . . . c4 . . . b3 . . . . . - -
+p2 c3 - c3 - d#3 - c3 - f#3 - f3 - d#3 - c3 -
+tri c2 c2 - c2 c2 - c2 - c2 c2 - c2 d#2 - c#2 -
+drm k - h k s - h - k k h k s - h h
+[C]
+p1 g#4 . . g4 . . f4 . g4 . . f4 . . d#4 . f4 . . d#4 . . d4 . d#4 . d4 . b3 . g3 .
+p2 g#3 - c4 - g#3 - c4 - d#3 - g3 - d#3 - g3 - f3 - g#3 - f3 - g#3 - g3 - b3 - g3 - b3 -
+tri g#1 g#1 - g#1 g#1 - g#1 - d#2 d#2 - d#2 d#2 - d#2 - f1 f1 - f1 f1 - f1 - g1 g1 - g1 g1 - g1 -
+drm k - h k s - h - k k h k s - s s
+[D]
+p1 c5 . b4 c5 . . g4 . d#5 . d5 d#5 . . c5 . f5 . d#5 d5 . . c5 . b4 . c5 d5 . . g4 .
+p2 c4 - d#4 - g4 - d#4 - c4 - d#4 - g4 - d#4 - f3 - g#3 - c4 - g#3 - g3 - b3 - d4 - b3 -
+tri c2 c2 - c2 c2 - c2 - c2 c2 - c2 c2 - c2 - f1 f1 - f1 f1 - f1 - g1 g1 - g1 g1 - g1 -
+drm k - h k s - h - k k h k s - h h
+order A A B B C D C
