@@ -17,6 +17,7 @@ struct move {
 #define IS_BLAST     ((m_flags & 15) == 3)
 #define IS_MOG       ((m_flags & 15) == 11) /* ...or, with MOVE_EITHER, a devastating look */
 #define IS_DRUM      ((m_flags & 15) == 15) /* a throw, after a drum solo */
+#define IS_JUJITSU   ((m_flags & 15) == 13) /* an uppercut with MOVE_RIGHT and MOVE_EITHER */
 #define IS_THROW     ((m_flags & 7) == 7)  /* ...or, with MOVE_RIGHT, a thrown book */
 #define MOVE_RIGHT   0x04
 #define MOVE_EITHER  0x08
@@ -35,6 +36,18 @@ struct fighter {
     const u8 *intro, *corner[2], *beaten, *won;
 };
 #define FIGHTER ((const struct fighter *)0x8000)
+
+/* Whoever you play as. Each has a bank with this at the start; "my" is a copy,
+   but what it points to is only there while the bank is. */
+struct player {
+    u8 colors[16], face_colors[16];
+    u8 tired, heads;                /* the shirt when tired; graphics for the head */
+    u8 chr[POSE_COUNT], face_chr[4];
+    const u8 *name, *nick;
+    const u8 *poses[POSE_COUNT], *faces[4];
+};
+#define PLAYER ((const struct player *)0x8000)
+#define FIRST_PLAYER_BANK 8
 #define SCRIPT_WAIT 0x10
 #define SCRIPT_HIGH 0x20
 #define SCRIPT_LOW  0x21
@@ -45,14 +58,17 @@ struct fighter {
 
 /* build/assets.s */
 extern const u8 logo_map[], glove_map[], crowd_map[32 / 8 * 4], rope_map[6];
-extern const u8 landon_chr[], landon_palette[16];
-extern const u8 *const landon_poses[];
-extern const u8 face_attrs[][64], face_palette[16];
 extern const u8 referee_down[], referee_up[];
 extern const u8 scene_ending[], scene_credits[];
 
 /* main.c */
-extern u8 current;                  /* which opponent, from 0 */
+extern u8 current;                  /* which fight, from 0 */
+extern u8 me;                       /* 0 is Landon, then as in fighters/ */
+extern struct player my;
+extern u8 my_name[16], my_nick[16]; /* LANDON, Landon */
+void choose_player(u8 who);
+void choose_opponent(u8 which);     /* puts FIGHTER in place */
+void draw_me(const u8 *picture);    /* draw_pose, out of my bank */
 
 /* fight.c */
 #define LOST 0
@@ -72,7 +88,7 @@ void draw_ring(void);
 void draw_opponent(u8 pose, u8 column);
 void vram_text(u16 address, const u8 *text);
 void load_palettes(const u8 *sprites);
-u8 title_screen(void);              /* returns the opponent picked */
+u8 title_screen(void);              /* picks who you are; returns the first fight */
 void before_fight(void);
 void between_rounds(void);
 void after_fight(u8 won);

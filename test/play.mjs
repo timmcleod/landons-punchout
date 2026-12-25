@@ -6,7 +6,27 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Game, ART, FILES, HIM, ME, MOVE, PHASE, SONG, TUNING, A, B, DOWN, LEFT, RIGHT, SELECT, START, UP } from './game.mjs';
 
-const FIGHTERS = FILES.length;
+// Landon's file is the last one, and Landon is only an opponent when you play as
+// somebody else, so everybody has the same number of fights.
+const FIGHTERS = FILES.length - 1, PLAYERS = FILES.length;
+const playerName = (as) => as ? field(as - 1, 'name') : 'LANDON';
+const against = (i) => i < FIGHTERS ? { fighter: i } : { fighter: FIGHTERS - 1, as: 1 };
+const said = (i, part, as) => [...readFileSync(FILES[i], 'utf8').split(`\n[${part}]`)[1].split('[')[0].matchAll(/^[A-Z]+: (.+)$/gm)].map((m) => m[1]).join(' ')
+  .replaceAll('{name}', playerName(as)[0] + playerName(as).slice(1).toLowerCase());
+// Reads a whole conversation, turning the pages with A.
+function listen(g, shot) {
+  const seen = [];
+  while (g.byte('in_card')) {
+    let f = 0;
+    const arrow = () => g.nes.ppu.vramMem[0x2000 + 27 * 32 + 30] === ART.TILE_ARROW;
+    while (g.byte('in_card') && !arrow()) { g.run(1); assert.ok(++f < 1200, 'a page never finished'); }
+    if (!g.byte('in_card')) break;
+    seen.push([25, 26, 27].map((r) => g.row(r)).filter(Boolean).join(' ').trim());
+    if (seen.length === 2) g.shot(shot);
+    g.hold(A); g.run(3); g.hold(); g.run(12);
+  }
+  return seen.join(' ');
+}
 const field = (i, key) => readFileSync(FILES[i], 'utf8').match(new RegExp(`^${key} (.+)$`, 'm'))[1];
 
 // A player with slow hands. Everything about the opponent is seen "lag" frames
@@ -48,7 +68,7 @@ class Bot {
     this.plan = [[UP, this.side ? A : B], [UP], [UP]];
     return this.plan.shift();
   }
-  // Until the fight is decided. Returns whether Landon won.
+  // Until the fight is decided. Returns whether the bot won.
   finish(limit = 60 * 60 * 6) {
     for (let f = 0; f < limit; f++) {
       this.frame();
@@ -73,37 +93,63 @@ const jab = (f) => (f & 0xC3) === 0, hook = (f) => (f & 0xC3) === 0x80;
 const strike = (g) => g.until(() => g.byte('o_state') === HIM.STRIKE, 100);
 
 const tests = {
-  'title screen picks an opponent'() {
+  'you pick a fighter, then an opponent'() {
     const g = new Game();
     g.shot('title');
-    assert.match(g.row(21), /PRESS START/);
-    g.press(LEFT);
-    assert.match(g.row(18), new RegExp(`1 ${field(0, 'name')}`));
-    for (let i = 0; i < 9; i++) g.press(RIGHT);
-    assert.match(g.row(18), new RegExp(`${FIGHTERS} ${field(FIGHTERS - 1, 'name')}`));
-    g.press(START); g.run(60);
-    assert.equal(g.byte('current'), FIGHTERS - 1);
+    assert.match(g.row(19), /PRESS START/);
+    g.press(START); g.run(10);
+    assert.match(g.row(3), /CHOOSE YOUR FIGHTER/);
+    const faces = new Set();
+    for (let as = 0; as < PLAYERS; as++) {
+      assert.match(g.row(15), new RegExp(`< ${playerName(as)} >`));
+      assert.equal(g.byte('me'), as);
+      g.run(4); g.shot(`choose-${as}`);
+      faces.add(String(g.screen.slice(256 * 40, 256 * 112)));
+      g.press(RIGHT); g.run(6);
+    }
+    assert.equal(faces.size, PLAYERS, 'every face is different');
+    assert.match(g.row(15), /LANDON/, 'and around again');
+    g.press(LEFT); g.run(6); assert.match(g.row(15), /HEXUMLITE/);
+    g.press(LEFT); g.run(6); assert.match(g.row(15), /ZAC/);
+    g.press(A); g.run(10);
+    // Everybody but Zac, and Landon last
+    const names = [];
+    for (let i = 0; i < FIGHTERS; i++) { names.push(g.row(20)); g.press(RIGHT); g.run(4); }
+    assert.deepEqual(names, ['< 1 LOGAN >', '< 2 MATTHEW >', '< 3 HEXUMLITE >', '< 4 LANDON >']);
+    g.press(B); g.run(10);
+    assert.equal(g.byte('in_title'), 2, 'B goes back'); assert.equal(g.row(20), '');
+    g.press(LEFT); g.run(6); g.press(A); g.run(10); g.press(LEFT); g.run(6); g.shot('first-opponent');
+    g.press(START); g.until(() => g.byte('in_card'), 60);
+    assert.equal(g.byte('current'), FIGHTERS - 1); assert.equal(playerName(g.byte('me')), 'MATTHEW');
+    assert.match(g.row(3), /VS. LANDON/);
+  },
+  'nobody ever fights themselves'() {
+    for (let as = 0; as < PLAYERS; as++) {
+      const met = [];
+      for (let fighter = 0; fighter < FIGHTERS; fighter++) {
+        const g = new Game(); g.choose(fighter, as);
+        met.push(g.row(3).replace('VS. ', '').trim());
+        g.press(START); g.run(60);
+        assert.match(g.row(1), new RegExp(`^${playerName(as)} .*${met.at(-1)}$`), 'names on the status bar');
+      }
+      assert.equal(new Set([...met, playerName(as)]).size, PLAYERS);
+      if (as) assert.equal(met.at(-1), 'LANDON');
+    }
   },
   'every word of every script shows up'() {
-    for (let i = 0; i < FIGHTERS; i++) {
-      const g = new Game();
-      for (let k = 0; k < i; k++) g.press(RIGHT);
-      g.press(START);
-      g.until(() => g.byte('in_card'), 60);
-      const seen = [];
-      while (g.byte('in_card')) {
-        let f = 0;
-        const arrow = () => g.nes.ppu.vramMem[0x2000 + 27 * 32 + 30] === ART.TILE_ARROW;
-        while (g.byte('in_card') && !arrow()) { g.run(1); assert.ok(++f < 1200, 'a page never finished'); }
-        if (!g.byte('in_card')) break;
-        seen.push([25, 26, 27].map((r) => g.row(r)).filter(Boolean).join(' ').trim());
-        if (seen.length === 2) g.shot(`talk-${i + 1}`);
-        g.hold(A); g.run(3); g.hold(); g.run(12);
-      }
-      const intro = readFileSync(FILES[i], 'utf8').split('\n[intro]')[1].split('[')[0];
-      const said = [...intro.matchAll(/^[A-Z]+: (.+)$/gm)].map((m) => m[1]).join(' ');
-      assert.equal(seen.join(' '), said);
+    for (let i = 0; i < FILES.length; i++) {
+      const g = new Game(), { fighter, as } = against(i);
+      g.choose(fighter, as);
+      assert.equal(listen(g, `talk-${i + 1}`), said(i, 'intro', as));
     }
+    // The longest name, in the scripts that use it
+    const h = new Game(); h.choose(3, 4);
+    assert.equal(listen(h, 'talk-hexumlite'), said(4, 'intro', 4));
+    const g = new Game(); g.choose(3, 2);
+    listen(g); g.until(() => g.byte('phase') === PHASE.FIGHT, 300);
+    g.poke('clock_left', 1); g.poke('o_state', HIM.WAIT); g.poke('o_time', 200);
+    g.until(() => g.byte('in_card'), 300);
+    assert.equal(listen(g), said(4, 'corner1', 2));
   },
   'the status bar and crowd hold still while the ring moves'() {
     const g = new Game({ fighter: 0 });
@@ -118,8 +164,8 @@ const tests = {
     assert.ok(spots.size > 3, 'the opponent moves');
   },
   'the game keeps up at 60 frames a second'() {
-    for (let i = 0; i < FIGHTERS; i++) {
-      const g = new Game({ fighter: i }), bot = new Bot(g, 8);
+    for (let i = 0; i < FILES.length; i++) {
+      const g = new Game(against(i)), bot = new Bot(g, 8);
       let last = g.byte('frame'), late = 0;
       for (let f = 0; f < 1200; f++) {
         bot.frame();
@@ -129,17 +175,30 @@ const tests = {
       assert.ok(late <= 4, `fight ${i + 1}: ${late} late frames of 1200`);
     }
   },
-  'no line has more than 8 sprites of Landon'() {
-    const g = new Game({ fighter: 0 });
-    const check = (what) => {
-      const rows = Array(256).fill(0);
-      for (const s of g.sprites) if (s.tile < 64) for (let y = s.y; y < s.y + 8; y++) rows[y]++;
-      assert.ok(Math.max(...rows) <= 8, `${what}: ${Math.max(...rows)}`);
-    };
-    for (const [what, ...b] of [['left', LEFT], ['right', RIGHT], ['block', DOWN], ['punch', A], ['high punch', UP, B]]) {
-      g.hold(...b);
-      for (let f = 0; f < 20; f++) { g.run(1); check(what); }
-      g.hold(); g.run(30);
+  'no line has more than 8 sprites of the player, in any pose'() {
+    for (let as = 0; as < PLAYERS; as++) {
+      const g = new Game({ fighter: 0, as });
+      const check = (what) => {
+        const rows = Array(264).fill(0);
+        for (const s of g.sprites) if (s.tile < 64 || s.tile >= 192) for (let y = s.y; y < s.y + 8; y++) rows[y]++;
+        assert.ok(Math.max(...rows) <= 8, `${playerName(as)}, ${what}: ${Math.max(...rows)}`);
+        assert.ok(g.sprites.length < 64, `${playerName(as)}, ${what}: all of the sprites are used`);
+      };
+      const poses = new Set();
+      const calm = () => { g.poke('o_state', HIM.WAIT); g.poke('o_time', 250); g.poke('p_health', 96); g.poke('p_hearts', 20); };
+      const watch = (what, frames, shot) => { for (let f = 0; f < frames; f++) { g.run(1); poses.add(g.byte('p_pose')); check(what); if (f === shot) g.shot(`as-${as}-${what}`); } };
+      for (const [what, shot, ...b] of [['left', 8, LEFT], ['right', 8, RIGHT], ['block', 8, DOWN], ['punch', 7, A], ['high-punch', 7, UP, B]]) {
+        calm(); g.hold(...b); watch(what, 20, shot); g.hold(); watch('stand', 30);
+      }
+      calm(); g.hold(DOWN); g.run(3); g.hold(); g.run(3); g.hold(DOWN); g.run(3); g.hold(); watch('duck', 30, 5);
+      calm(); g.poke('p_stars', 1); g.hold(START); watch('star', 5); g.hold(); watch('star', 40, 14);
+      calm(); throwMove(g, jab, 8); g.poke('p_health', 96); watch('hurt', 34, 18);
+      g.poke('p_health', 1); throwMove(g, jab, 8); g.until(() => g.byte('phase') === PHASE.COUNT, 100); watch('down', 60, 59);
+      g.hold(); for (let f = 0; f < 200 && g.byte('phase') === PHASE.COUNT; f++) { g.hold(...(f % 8 < 3 ? [A] : [])); g.run(1); }
+      g.hold(); g.until(() => g.byte('phase') === PHASE.FIGHT, 200);
+      calm(); g.poke('o_downs', 9); g.poke('o_health', 1); g.poke('o_state', HIM.OPEN);
+      g.hold(A); g.run(8); g.hold(); g.until(() => g.byte('phase') === PHASE.KO, 700); watch('win', 80, 79);
+      assert.equal(poses.size, ART.POSE_COUNT, `every pose was seen: ${[...poses].sort()}`);
     }
   },
   'dodging, ducking, and blocking'() {
@@ -246,6 +305,60 @@ const tests = {
       assert.notEqual(h.byte('p_state'), FROZEN);
     }
   },
+  'jujitsu: the lights go out, then a throw nobody can block'() {
+    const jujitsu = (f) => (f & 15) === 13;
+    const colors = (g) => [...g.nes.ppu.vramMem.slice(0x3F00, 0x3F10)].map((c) => c & 63);
+    const start = () => {
+      const g = new Game({ fighter: 3, as: 1 }), lit = colors(g).join();
+      throwMove(g, jujitsu, 66); g.poke('o_pose', ART.OPP_READY);
+      return { g, lit };
+    };
+    const { g, lit } = start();
+    g.run(8);
+    assert.ok(colors(g).every((c) => c === 0x0F), 'pitch black'); g.shot('jujitsu-dark');
+    const shown = new Set(g.screen.slice(256 * 8, 256 * 100));
+    assert.equal(shown.size, 1, 'nothing left of the crowd, the ropes, or the status bar');
+    g.run(20); g.shot('jujitsu-gi');
+    assert.equal(g.byte('o_pose'), ART.OPP_COIL);
+    assert.equal(colors(g)[11], 0x30, 'in a white gi');
+    assert.equal(g.sprites.filter((s) => s.y > 80 && s.y < 92 && s.x > 150).length, 8, 'JUJITSU! is on the screen');
+    g.hold(DOWN); strike(g); g.run(4); g.shot('jujitsu-grab');
+    g.until(() => g.byte('p_thrown'), 20); g.hold(); g.run(18); g.shot('jujitsu-thrown');
+    assert.equal(g.byte('o_pose'), ART.OPP_EXTRA);
+    assert.ok(g.byte('p_health') < 96, 'it goes through a block'); assert.ok(g.byte('p_y') < 90, 'and up you go');
+    g.run(22); g.shot('jujitsu-landed'); g.run(20);
+    assert.equal(g.byte('p_state'), ME.STAND, 'back up'); assert.equal(colors(g).join(), lit, 'and the lights are on');
+    for (const how of ['dodge', 'duck']) {
+      const { g: h } = start();
+      if (how === 'dodge') { strike(h); h.hold(LEFT); }
+      else { h.until(() => h.byte('o_time') === 14, 70); h.hold(DOWN); h.run(3); h.hold(); h.run(3); h.hold(DOWN); h.run(3); h.hold(); strike(h); }
+      h.run(24);
+      assert.equal(h.byte('p_health'), 96, `a ${how} gets away from it`);
+      assert.equal(colors(h).join(), lit, 'the lights come back');
+    }
+    // Knocked down by it: the lights come back for the count
+    const { g: k } = start();
+    strike(k); k.poke('p_health', 1); k.until(() => k.byte('phase') === PHASE.COUNT, 30); k.run(12);
+    assert.equal(colors(k).join(), lit);
+  },
+  'shirts go pale when tired, and icy when mogged, then right again'() {
+    for (let as = 0; as < PLAYERS; as++) {
+      const colors = (g) => [...g.nes.ppu.vramMem.slice(0x3F11, 0x3F1C)].map((c) => c & 63).join();
+      const g = new Game({ fighter: as === 4 ? 0 : 3 - (as > 0), as });
+      const own = colors(g);
+      g.poke('p_hearts', 1); g.poke('o_low', 0); g.poke('o_state', HIM.WAIT); g.poke('o_time', 250);
+      g.hold(UP, A); g.run(10); g.hold(); g.run(20);
+      assert.ok(g.byte('p_tired')); assert.notEqual(colors(g), own, `${playerName(as)} looks tired`); g.shot(`tired-${as}`);
+      g.poke('o_time', 250); g.run(TUNING.TIRED_REST);
+      assert.equal(colors(g), own, 'and rested');
+      if (as === 4) continue;                      // who would mog Hexumlite?
+      const h = new Game({ fighter: 3 - (as > 0), as });
+      throwMove(h, (f) => (f & 15) === 11, 20); strike(h); h.run(12);
+      assert.notEqual(colors(h), own); h.shot(`frozen-${as}`);
+      h.poke('o_state', HIM.WAIT); h.poke('o_time', 250); h.until(() => h.byte('p_state') !== 8, 150); h.run(3);
+      assert.equal(colors(h), own);
+    }
+  },
   'punches: guard, stun, stars'() {
     const g = new Game({ fighter: 0 });
     g.poke('o_state', HIM.WAIT); g.poke('o_time', 200); g.poke('o_low', 0);
@@ -311,22 +424,22 @@ const tests = {
     }
     assert.match(g.row(3), /LANDON WINS/); assert.match(g.row(5), /by decision/);
   },
-  'mashing punches does not beat the champion'() {
-    const g = new Game({ fighter: FIGHTERS - 1 });
+  ...Object.fromEntries([0, 1].map((as) => [`mashing punches does not beat ${as ? 'Landon' : 'Hexumlite'}`, () => {
+    const g = new Game({ fighter: FIGHTERS - 1, as });
     let f = 0;
     g.until(() => { f++; g.hold(...(f % 6 < 3 ? [f % 12 < 6 ? A : B, ...(f % 48 < 24 ? [UP] : [])] : [])); return g.byte('phase') === PHASE.KO || g.byte('by_decision'); }, 60 * 60 * 5);
     assert.notEqual(g.byte('phase') === PHASE.KO && g.byte('result'), 1);
-  },
-  'winning goes on to the next fight, and the last one to the ending'() {
-    const g = new Game({ fighter: FIGHTERS - 2 });
+  }])),
+  ...Object.fromEntries([0, 1, 2, 3, 4].map((as) => [`${playerName(as)}: winning goes on to the next fight, and the last one to the ending`, () => {
+    const g = new Game({ fighter: FIGHTERS - 2, as });
     const knockOut = () => {
       g.poke('o_downs', 9); g.poke('o_health', 1); g.poke('o_state', HIM.OPEN); g.poke('o_time', 100);
       g.hold(A); g.run(8); g.hold();
       g.until(() => g.byte('phase') === PHASE.COUNT, 30); g.run(120); g.shot('count');
       assert.ok(g.sprites.length < 64, 'room for the referee');
       g.until(() => g.byte('phase') === PHASE.KO, 700); g.run(80); g.shot('knockout');
-      g.until(() => g.byte('in_card'), 300); g.run(60); g.shot('won');
-      assert.match(g.row(3), /LANDON WINS/);
+      g.until(() => g.byte('in_card'), 300); g.run(60); g.shot(`won-${as}`);
+      assert.match(g.row(3), new RegExp(`${playerName(as)} WINS`));
       g.press(START); g.run(60);
     };
     knockOut();
@@ -334,16 +447,17 @@ const tests = {
     g.press(START); g.until(() => g.byte('phase') === PHASE.FIGHT, 300);
     knockOut();
     assert.equal(g.byte('current'), FIGHTERS);
-    g.run(260); g.shot('ending');
+    g.run(260); g.shot(`ending-${as}`);
     const words = [];
     for (let f = 0; f < 6000 && !g.byte('in_title'); f++) {
       if (f % 90 === 80) for (let r = 15; r < 27; r += 2) words.push(g.row(r));
-      if (words.length === 6 * 6) g.shot('credits');
+      if (words.length === 6 * 6) g.shot(`credits-${as}`);
       g.hold(...(f % 90 > 84 ? [A] : [])); g.run(1);
     }
+    assert.ok(words.includes(`THAT ${playerName(as)},`), words.join('|'));
     assert.ok(words.includes('TIM MCLEOD')); assert.ok(words.includes('HEXUMLITE'));
     assert.equal(g.byte('in_title'), 1, 'and back to the title');
-  },
+  }])),
   'every song makes sound, and no two sound alike'() {
     const heard = new Map();
     for (const [name, n] of Object.entries(SONG).filter(([, v]) => v)) {
@@ -368,14 +482,14 @@ const tests = {
 FILES.forEach((_, i) => {
   const name = field(i, 'name');
   tests[`standing around loses to ${name}`] = () => {
-    const g = new Game({ fighter: i });
+    const g = new Game(against(i));
     g.until(() => g.byte('phase') === PHASE.KO || g.byte('by_decision') || (g.byte('in_card') && (g.press(START), false)), 60 * 60 * 5);
     assert.equal(g.byte('phase') === PHASE.KO && g.byte('result'), 0);
   };
   // A quarter of a second is an ordinary reaction time.
   tests[`a player with slow hands can beat ${name}`] = () => {
     const results = [12, 15, 18].map((lag) => {
-      const g = new Game({ fighter: i });
+      const g = new Game(against(i));
       const won = new Bot(g, lag).finish();
       if (lag === 15) g.shot(`win-${i + 1}`);
       return { lag, won, round: g.byte('round_number') + 1, clock: g.byte('clock_left'), health: g.byte('p_health'), falls: `${g.byte('p_downs')}-${g.byte('o_downs')}` };
@@ -387,13 +501,13 @@ FILES.forEach((_, i) => {
   for (const half of [1, 2]) tests[`a sloppy player against ${name}, part ${half}`] = () => {
     let wins = 0, rounds = 0;
     for (let n = 1; n <= 5; n++) {
-      const g = new Game({ fighter: i });
+      const g = new Game(against(i));
       wins += new Bot(g, 14, 0.34, (n * 2 + half) * 7919).finish();
       rounds += g.byte('round_number') + 1;
     }
     console.log(`     wins ${wins} of 5, about ${rounds / 5} rounds each`);
     if (i === 0) assert.ok(wins >= 4, 'the first fight is easy');
-    if (i === FIGHTERS - 1) assert.ok(wins <= 2, 'the last one is not');
+    if (i === FIGHTERS - 1) assert.ok(wins <= 2, 'Hexumlite is not');
   };
 });
 

@@ -290,6 +290,49 @@ export const LOOKS = {
       }
     },
   },
+  // Curly light brown hair and a big smile, in the purple tank top. Only an
+  // opponent when somebody else is wearing the hero's gloves.
+  landon: {
+    shoulder: 22, waist: 14, hip: 13, arm: 6, leg: 7, headY: 36, rx: 12, ry: 14, big: 1.2, shorts: 'W', belt: 'O', boot: 'W',
+    extra: ['extra'],
+    poses: {
+      // Jujitsu: a grappler's stance, the grab, and the throw
+      coil: { left: [-27, 60, 7], right: [24, 70, 7], face: 'mean', lean: 0, crouch: 4 },
+      upper: { left: [-16, 86, 12], right: [16, 82, 12], face: 'mean', lean: 0, crouch: 9, over: false },
+      extra: { left: [14, 92, 8], right: [36, 84, 8], face: 'mean', lean: 7, crouch: 9 },
+    },
+    // In the gi, with bare hands and feet. G is white while the lights are out.
+    wear: Object.fromEntries(['coil', 'upper', 'extra'].map((p) => [p, { gi: true, tee: 'G', sleeve: 'G', shorts: 'G', long: 'G', belt: 'K', boot: 'S', hand: 'S' }])),
+    dress(c, b) {
+      if (b.gi) {
+        const y = b.crouch;
+        // A bare chest between crossed lapels, then the belt's knot and ends
+        c.draw(polygon([[b.x - 6, 49 + y], [b.x + 6, 49 + y], [b.x, 65 + y]], 0.5), 'S', { shade: 'D' });
+        c.draw(limb(b.x + 8, 50 + y, 0.8, b.x - 7, 84 + y, 0.8), 'K', flat);
+        c.draw(limb(b.x + 13, 52 + y, 0.6, b.x - 1, 84 + y, 0.6), 'K', flat);
+        c.draw(limb(b.x - 8, 50 + y, 0.8, b.x - 0.5, 66 + y, 0.8), 'K', flat);
+        for (const side of [-1, 1]) c.draw(limb(b.x, 88 + y, 1.8, b.x + side * 5, 99 + y, 1.6), 'K', { line: 'G' });
+        return;
+      }
+      const y = b.crouch;
+      c.draw(overlap(b.torso, polygon([[b.x - 14, 48 + y], [b.x - 7, 48 + y], [b.x - 4, 57 + y], [b.x + 4, 57 + y], [b.x + 7, 48 + y], [b.x + 14, 48 + y], [b.x + 16, 60 + y], [b.x + 24, 66 + y], [b.x + 24, 92 + y], [b.x - 24, 92 + y], [b.x - 24, 66 + y], [b.x - 16, 60 + y]], 0.5)), 'O', {});
+      for (const side of [-1, 1]) c.draw(limb(b.x + side * 5, 74 + y, 0.5, b.x + side * 10, 72 + y, 0.5), 'K', flat);
+    },
+    back(c, h) {
+      for (const side of [-1, 1]) for (const [x, y, r] of [[12.5, -9, 5], [14, -2, 4.4], [12.5, 4, 3.2]]) c.draw(ellipse(h.x + side * x, h.y + y, r), 'D', {});
+    },
+    head(c, h, face) {
+      eyes(c, h, face === 'taunt' ? 'happy' : face, { gap: 5.6, size: 2.4 });
+      nose(c, h, 2.2);
+      if (face === 'calm') {
+        c.draw(limb(h.x - 5, h.y + 7.6, 0.6, h.x, h.y + 9.6, 0.7), 'K', flat);
+        c.draw(limb(h.x, h.y + 9.6, 0.7, h.x + 5, h.y + 7.6, 0.6), 'K', flat);
+      } else mouth(c, h, face === 'taunt' ? 'happy' : face, { y: 9, wide: 4.6 });
+      const curls = [[-11.5, -7, 3.8], [11.5, -7, 3.8], [-9.5, -13, 4.4], [9.5, -13, 4.4], [-4, -16.5, 4.8], [4, -16.5, 4.8], [-6.5, -9.5, 3.6], [6.5, -9.5, 3.6], [0, -11, 4]];
+      for (const [x, y, r] of curls) c.draw(ellipse(h.x + x, h.y + y, r), 'D', {});
+      for (const [x, y, r] of curls) c.draw(limb(h.x + x - r * 0.4, h.y + y - r * 0.2, 0.5, h.x + x + r * 0.1, h.y + y - r * 0.5, 0.5), 'S', flat);
+    },
+  },
   // Campus parking. Peaked cap, mirror shades, moustache.
   sarge: {
     shoulder: 26, waist: 17, hip: 15, arm: 7.5, leg: 8, headY: 35, rx: 13, ry: 14.5, big: 1.2, ripped: true, boot: 'K',
@@ -510,12 +553,13 @@ matthew: { left: [-10, 78, 8], right: [38, 40, 9], headY: 5, crouch: 3 },    // 
   zac: { left: [-34, 66, 9], right: [36, 26, 9] },               // "Okay. First of all."
   chef: { left: [-38, 62, 9], right: [38, 62, 9] },              // order up
   hexumlite: { left: [-19, 54, 8], right: [32, 64, 8] },       // strokes his jaw, admires it
+  landon: { left: [-34, 30, 8.5], right: [34, 30, 8.5], headY: 1 },    // shows off the curls
   prof: { left: [-20, 84, 9], right: [34, 20, 9] },              // "Actually..."
   dean: { left: [-38, 30, 11], right: [38, 30, 11], crouch: -1 },
 };
 
 export function drawFighter(who, name) {
-  const pose = name.replace('>', ''), look = LOOKS[who];
+  const pose = name.replace('>', ''), look = { ...LOOKS[who], ...LOOKS[who].wear?.[pose] };
   const p = { crouch: 0, lean: 0, headX: 0, headY: 0, ...POSES[pose], ...look.poses?.[pose], ...(pose === 'taunt' ? TAUNTS[who] : {}) };
   const c = new Canvas(112, 128);
   if (p.scale) c.pose(p);
@@ -566,7 +610,7 @@ export function drawFighter(who, name) {
     ...legs.map(({ hip, knee }) => limb(...hip, look.leg + 3, hip[0] + (knee[0] - hip[0]) * 0.55, hip[1] + (knee[1] - hip[1]) * 0.55, look.leg + 2.6)));
   c.draw(trunks, look.shorts ?? 'O', {});
   c.draw(limb(x - look.hip, low - 1, 2.6, x + look.hip, low - 1, 2.6), look.belt ?? 'W', {});
-  look.dress(c, { x, crouch: dy, torso, trunks, pose });
+  look.dress(c, { x, crouch: dy, torso, trunks, pose, gi: look.gi });
 
   const arm = (side, [gx, gy, r]) => {
     const sx = x + side * (w - 1), sy = 56 + dy - tall, hx = MID + p.lean * 0.5 + gx, hy = gy + dy * 0.5;
@@ -578,6 +622,13 @@ export function drawFighter(who, name) {
     else if (look.tee) c.draw(union(ellipse(sx - side, sy - 1, look.arm + 2, look.arm + 2.4), limb(sx, sy, look.arm + 1.6, sx + (ex - sx) * 0.6, sy + (ey - sy) * 0.6, look.arm + 1)), look.tee, {});
     else c.draw(ellipse(sx - side, sy - 1, look.arm + 2, look.arm + 2.4), 'S', { shade: 'D', deep: 3.4 });
     look.held?.(c, name[0] === '>' ? -side : side, hx, hy, pose);
+    if (look.hand) {
+      // An open hand: palm, thumb, and four fingers
+      const f = (dx, dy, tip) => limb(hx, hy, r * 0.4, hx + dx * r, hy + dy * r, tip * r);
+      c.draw(union(f(-0.75, 1.1, 0.24), f(-0.25, 1.35, 0.24), f(0.25, 1.35, 0.24), f(0.75, 1.1, 0.24)), look.hand, skinny);
+      c.draw(union(ellipse(hx, hy, r * 0.85, r * 0.8), f(-side * 1.15, 0.1, 0.26)), look.hand, {});
+      return;
+    }
     // Cuff, glove, thumb, and shine
     const back = Math.hypot(ex - hx, ey - hy) || 1, ux = (ex - hx) / back, uy = (ey - hy) / back;
     c.draw(limb(hx + ux * r * 0.9, hy + uy * r * 0.9, r * 0.62, hx, hy, r * 0.62), 'G', {});

@@ -4,7 +4,8 @@ A boxing game for the Nintendo Entertainment System, written in C, in the
 spirit of the 1987 classic. The same ROM runs in the browser, in desktop NES
 emulators, and is laid out to run on a real console with a flash cartridge.
 
-Landon has four opponents to get through: Logan, Matthew, Zac, and Hexumlite.
+Play as Landon, Logan, Matthew, Zac, or Hexumlite. As Landon, you fight the
+other four. As anybody else, you fight the other three, and then Landon.
 
 ## Play
 
@@ -42,7 +43,7 @@ playable page is the `gh-pages` branch, which holds a copy of it.
 - **Earn stars.** Hit an opponent while the "!" is showing, just before the
   punch, or in the middle of a taunt. A star punch does the work of five.
 - **Mind your hearts.** Blocked punches and getting hit use them up. With none
-  left, Landon's shirt goes pale and there is no punching until a good dodge or
+  left, your shirt goes pale and there is no punching until a good dodge or
   a short rest.
 - Three knockdowns in a round end the fight. After three rounds, whoever landed
   more damage wins.
@@ -51,11 +52,12 @@ playable page is the `gh-pages` branch, which holds a copy of it.
 
 - `fighters/`: each opponent's health, punches, timing, patterns, and jokes, as
   text; `1_logan.txt` explains the format. Five fit on
-  the cartridge; spares wait in `fighters/bench/`
-- `src/tuning.h`: Landon's speed and strength, the clock, and the count
+  the cartridge, and each needs a look from behind in `art/players.mjs`. Spares
+  wait in `fighters/bench/`
+- `src/tuning.h`: the player's speed and strength, the clock, and the count
 - `art/`: the drawings, as shapes that `tools/draw.mjs` turns into pixels.
-  `portrait.mjs` is Landon's face, `landon.mjs` is Landon in the ring,
-  `fighters.mjs` is the opponents, and `ring.mjs` is everything else
+  `fighters.mjs` is everyone from the front, `players.mjs` is everyone from
+  behind, `portrait.mjs` is Landon's face, and `ring.mjs` is everything else
 - `songs/`: the music, as text; `title.txt` explains the format
 - `scenes/`: the ending and the credits
 - `src/fight.c`: the fight; `hud.c` is the status bar, `screens.c` the title,

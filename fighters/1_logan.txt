@@ -2,7 +2,7 @@
 ;   name, from, record    shown before the fight
 ;   colors                NES color codes: skin, shaded skin, gloves, trunks, and the ring's canvas
 ;   song                  from songs/
-;   hearts N              punches Landon can waste before getting tired
+;   hearts N              punches you can waste before getting tired
 ;   downs N               stays down for good after this many knockdowns
 ;   health A B C          what he gets back after knockdown 1, 2, 3 (96 is full)
 ;   guard N               percent of punches he blocks even where he looks open
@@ -11,12 +11,14 @@
 ;     jab, hook, upper      the punch; a hook follows you, so duck it
 ;     blast                 an awful noise; like an uppercut, but it rattles the ring
 ;     throw                 a shout, then something huge; needs an "extra" pose
-;     drum                  like throw, but the drumming first slows Landon down
-;     mog                   a look so strong that Landon freezes
+;     jujitsu               the lights go out, then a grab and a throw; needs
+;                           an "extra" pose and a gi
+;     drum                  like throw, but the drumming first slows you down
+;     mog                   a look so strong that you freeze
 ;     taunt, feint          no punch at all; hit a taunt for a star
 ;     left, right, either   which of his gloves, as seen on the screen
 ;     wind N                frames of warning, 60 a second; smaller is harder
-;     hurt N                damage, out of Landon's 96
+;     hurt N                damage, out of your 96
 ;     open N                frames he is stunned after missing
 ;     star N                hit him this many frames before the punch for a star
 ;     noblock, noduck       holding Down, or ducking, does not help
@@ -24,8 +26,11 @@
 ;                         a knockdown. "wait N" stands around; "high" and
 ;                         "low" are where he holds his gloves meanwhile
 ;   NAME: words           under [intro], [corner1], [corner2], [beaten], [won]
+;                         PLAYER is whoever you play as, COACH is your coach, and
+;                         {name} in the words is the player's name
 ;   gleam 1               his jaw catches the light
-; Only five fighters fit on the cartridge. Spare ones wait in bench/.
+; Only five fighters fit on the cartridge, and each needs a look from behind in
+; art/players.mjs. Spare ones wait in bench/.
 name LOGAN
 from The drum place
 record Topfragger, he says
@@ -47,7 +52,7 @@ angry: high wait 60 snare wait 40 snare low wait 70 afk high wait 50 edrum low w
 
 [intro]
 LOGAN: You're looking at the topfragger. Pick any game. I'm good at all of them.
-LANDON: This one's boxing, Logan.
+PLAYER: This one's boxing, Logan.
 LOGAN: Cool. What button is punch?
 [corner1]
 COACH: Watch his gloves! When one goes back, dodge, then let him have it.
@@ -57,7 +62,7 @@ COACH: His drumming slows you down, so dodge that drum early! And when he stops 
 LOGAN: Hang on, I can't pause. It's online.
 [beaten]
 LOGAN: That was lag. You all saw the lag.
-LANDON: Mrs. McLeod says you're a slacker.
+PLAYER: Mrs. McLeod says you're a slacker.
 LOGAN: Tell her I'm on break.
 [won]
 LOGAN: Topfragger! Somebody clip that and send it to Mrs. McLeod.

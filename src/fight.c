@@ -1,4 +1,4 @@
-/* The fight. Landon's half is first, then the opponent's, then the referee's. */
+/* The fight. The player's half is first, then the opponent's, then the referee's. */
 #include "game.h"
 #include "../build/songs.h"
 
@@ -11,9 +11,11 @@ u8 phase, phase_time, result, round_number, by_decision;
 u8 clock_tick, frame, paused;
 u16 dealt, taken;                /* damage, which decides a fight that goes the distance */
 
-/* Landon */
+/* The player */
 enum { STAND, PUNCH, DODGE, DUCK, BLOCK, STAR_PUNCH, HURT, DOWN, FROZEN };
 u8 p_state, p_time, p_health, p_right, p_high, p_pose, p_flip, p_x, p_y;
+u8 p_thrown;                     /* in the air, after a jujitsu throw */
+u8 dark;                         /* 1 is pitch black, 2 shows only the gi */
 u8 p_slow;                       /* frames left of moving at half speed */
 u8 p_tired, p_buffer, p_buffer_time, p_tap, p_downs, p_downs_round, p_mash;
 
@@ -47,8 +49,8 @@ static void lose_hearts(u8 n) {
     } else {
         p_hearts = 0;
         p_tired = TIRED_REST;
-        vstart(0x3F16, 1);       /* the purple shirt goes pale */
-        vput(0x23);
+        vstart(0x3F16, 1);       /* the shirt goes pale */
+        vput(my.tired);
     }
 }
 
@@ -56,7 +58,7 @@ static void catch_breath(void) {
     p_tired = 0;
     p_hearts = (FIGHTER->hearts >> 1) + 2;
     vstart(0x3F16, 1);
-    vput(landon_palette[6]);
+    vput(my.colors[6]);
 }
 
 /* ---- The opponent is hit ------------------------------------------------- */
@@ -93,7 +95,7 @@ static void stagger(void) {
     else o_pose = OPP_BODY;
 }
 
-/* Landon's glove arrives. */
+/* The player's glove arrives. */
 static void land_punch(void) {
     u8 star = p_state == STAR_PUNCH;
     u8 damage = star ? STAR_DAMAGE : p_high ? FACE_DAMAGE : BODY_DAMAGE;
@@ -128,7 +130,7 @@ static void land_punch(void) {
     } else {
         block_sound();
         lose_hearts(HEARTS_BLOCKED);
-        if (!star) p_time = 0x80;    /* see PUNCH in update_landon */
+        if (!star) p_time = 0x80;    /* see PUNCH in update_player */
         return;
     }
     ++o_hits;
@@ -146,28 +148,29 @@ static void land_punch(void) {
     hurt_opponent(damage);
 }
 
-/* ---- Landon ---------------------------------------------------------------- */
+/* ---- The player ---------------------------------------------------------------- */
 
-/* Landon's colors: the real ones, or the same ones in ice. */
-static void paint_landon(u8 ice) {
+/* The player's colors: the real ones, or the same ones in ice. */
+static void paint_player(u8 ice) {
     u8 i, color;
     vstart(0x3F11, 11);
     for (i = 1; i < 12; ++i) {
-        color = landon_palette[i];
+        color = my.colors[i];
         if (ice && color != 0x0F) color = (color & 0x30) | 1;
-        if (!ice && i == 6 && p_tired) color = 0x23;
+        if (!ice && i == 6 && p_tired) color = my.tired;
         vput(color);
     }
 }
 
 static void start_action(u8 state) {
-    if (p_state == FROZEN) paint_landon(0);
+    if (p_state == FROZEN) paint_player(0);
     p_state = state;
+    p_thrown = 0;
     p_time = 0;
     p_buffer = 0;
 }
 
-/* Reads the buttons when Landon is free to move. */
+/* Reads the buttons when the player is free to move. */
 static void choose_action(void) {
     u8 press = p_buffer | pad_new;
 
@@ -203,10 +206,13 @@ static void choose_action(void) {
 
 static const u8 dodge_curve[] = { 6, 14, 21, 26, 29, 30, 30, 30, 30, 30, 28, 24, 18, 11, 5, 0 };
 
-/* During a count, Landon backs away from whoever is on the canvas. */
+/* Up, over, and down, every four frames */
+static const u8 throw_curve[] = { 6, 20, 32, 42, 48, 48, 42, 32, 18, 0 };
+
+/* During a count, the player backs away from whoever is on the canvas. */
 static u8 step_back;
 
-static void update_landon(void) {
+static void update_player(void) {
     if (p_tap) --p_tap;
     if (p_tired && phase == P_FIGHT && !--p_tired) catch_breath();
     if (pad_new & ~PAD_DOWN) {
@@ -266,6 +272,21 @@ static void update_landon(void) {
         if (p_time >= STAR_ENDS) p_state = STAND;
         break;
     case HURT:
+        if (p_thrown) {
+            if (p_time < THROWN) {
+                p_pose = POSE_FALL;
+                p_flip = p_time & 8;
+                p_x = 108 + p_time;
+                p_y = 121 - throw_curve[p_time >> 2];
+            } else {
+                p_pose = POSE_DOWN;
+                p_x = 144;
+                p_y = 124;
+                if (p_time == THROWN) fall_sound();
+            }
+            if (p_time >= THROWN_ENDS) start_action(STAND);
+            break;
+        }
         p_pose = POSE_HURT;
         p_flip = p_right;
         p_x = p_right ? 122 : 134;
@@ -285,7 +306,7 @@ static void update_landon(void) {
     }
 }
 
-static void landon_falls(void) {
+static void player_falls(void) {
     ++p_downs;
     ++p_downs_round;
     p_mash = 0;
@@ -297,7 +318,7 @@ static void landon_falls(void) {
     play_music(SONG_DOWN);
 }
 
-/* The opponent's glove arrives. Returns 0 if Landon was not there. */
+/* The opponent's glove arrives. Returns 0 if the player was not there. */
 static u8 land_strike(void) {
     u8 safe = p_time >= DODGE_SAFE_FROM && p_time <= DODGE_SAFE_TO;
 
@@ -313,10 +334,15 @@ static u8 land_strike(void) {
     p_right = o_right;
     if (IS_MOG) {
         start_action(FROZEN);
-        paint_landon(1);
+        paint_player(1);
     } else {
         start_action(HURT);
         hurt_sound();
+        if (IS_JUJITSU) {
+            p_thrown = 1;
+            o_pose = OPP_EXTRA;
+            o_time = GRIP;
+        }
         spark(120, 128, SPR_BIGSPARK);
     }
     lose_hearts(HEARTS_HURT);
@@ -324,7 +350,7 @@ static u8 land_strike(void) {
     taken += m_hurt;
     if (p_health <= m_hurt) {
         p_health = 0;
-        landon_falls();
+        player_falls();
     } else {
         p_health -= m_hurt;
     }
@@ -368,12 +394,14 @@ static void next_step(void) {
         m_star = 255;
         o_pose = OPP_TAUNT;
     } else {
-        if (BIG_MOVE) o_pose = OPP_COIL;
+        if (IS_JUJITSU) o_pose = OPP_READY;   /* he changes in the dark */
+        else if (BIG_MOVE) o_pose = OPP_COIL;
         else if (m_flags & MOVE_HOOK) o_pose = o_right ? OPP_R_LOAD : OPP_LOAD;
         else o_pose = o_right ? OPP_R_WIND : OPP_WIND;
         if (IS_DRUM) p_slow = m_wind + DRUM_SLOW;
         else if (IS_THROW) shout_sound();
         else if (IS_MOG) gleam_sound();
+        else if (IS_JUJITSU) fall_sound();
         else warn_sound();
     }
 }
@@ -404,6 +432,10 @@ static void update_opponent(void) {
         /* Leans away from the punch that is coming. */
         if (KIND == KIND_TAUNT) drift(0);
         else drift(BIG_MOVE ? 0 : o_right ? 10 : -10);
+        if (IS_JUJITSU) {
+            if (o_time == m_wind - 6) o_pose = OPP_COIL;
+            if (o_time == m_wind - BLACKOUT) shout_sound();
+        }
         if (IS_DRUM && o_time > THROW_FLIGHT && !(o_time & 7)) {
             drum_sound(o_time >> 3);
             o_pose = (o_time & 8) ? OPP_COIL : OPP_EXTRA + 1;
@@ -473,6 +505,40 @@ static void show_opponent(void) {
     ring_other = left < 0;
 }
 
+/* The lights go out for jujitsu: first everything, then all but his gi, which
+   takes over the color of his gloves. They come back once he is out of it. */
+static void set_lights(void) {
+    const u8 *colors = FIGHTER->colors;
+    u8 i, want = 0;
+
+    if (IS_JUJITSU) {
+        if (o_state == WIND && phase == P_FIGHT && o_time > m_wind - BLACKOUT) want = 1;
+        else if (pose_shown == OPP_COIL || pose_shown == OPP_UPPER || pose_shown == OPP_EXTRA) want = 2;
+    }
+    if (want == dark) return;
+    dark = want;
+    vstart(0x3F00, 16);
+    if (want) {
+        for (i = 0; i < 6; ++i) vput(0x0F);
+        vput(want == 1 ? 0x0F : colors[1]);
+        vput(want == 1 ? 0x0F : colors[2]);
+        vput(0x0F);
+        vput(0x0F);
+        vput(want == 1 ? 0x0F : colors[4]);
+        vput(want == 1 ? 0x0F : 0x30);
+        for (i = 0; i < 4; ++i) vput(0x0F);
+    } else {
+        vput(FIGHTER->canvas);
+        vput(0x0F);
+        vput(0x16);
+        vput(0x30);
+        for (i = 0; i < 9; ++i) {
+            if (i == 0 || i == 3 || i == 6) vput(0x0F);
+            vput(colors[i]);
+        }
+    }
+}
+
 static u8 word_x = 128;
 
 static void word(const u8 *text, u8 length, u8 y) {
@@ -500,6 +566,7 @@ static const u8 text_paused[] = { 'P', 'A', 'U', 'S', 'E', 'D' };
 static const u8 text_well[] = { 'W', 'E', 'L', 'L' };
 static const u8 text_edrum[] = { 'E', 'D', 'R', 'U', 'M' };
 static const u8 text_attack[] = { 'A', 'T', 'T', 'A', 'C', 'K' };
+static const u8 text_jujitsu[] = { 'J', 'U', 'J', 'I', 'T', 'S', 'U', '!' };
 static const u8 text_mogged[] = { 'M', 'O', 'G', 'G', 'E', 'D' };
 static const u8 text_actually[] = { 'A', 'C', 'T', 'U', 'A', 'L', 'L', 'Y' };
 static u8 numbered[7];
@@ -542,7 +609,7 @@ static void draw_sprites(void) {
     } else if (phase == P_KO) {
         if (count == 10) word(text_ko, 5, result == WON ? 84 : 152);
         else word(text_tko, 6, result == WON ? 84 : 152);
-    } else if (phase == P_COUNT && p_state == DOWN && (frame & 16)) {
+    } else if (phase == P_COUNT && p_pose == POSE_DOWN && (frame & 16)) {
         word(text_mash, 5, 152);
     }
     if (phase == P_FIGHT && o_state == WIND && IS_THROW && o_time > THROW_FLIGHT && !paused) {
@@ -554,6 +621,11 @@ static void draw_sprites(void) {
             word(text_well, 4, 84);
             word(text_actually, 8, 94);
         }
+        word_x = 128;
+    }
+    if (dark == 2 && o_state == WIND && !paused) {
+        word_x = 200;
+        word(text_jujitsu, 8, 84);
         word_x = 128;
     }
     if (p_state == FROZEN && phase == P_FIGHT && !paused) {
@@ -584,19 +656,18 @@ static void draw_sprites(void) {
         spr_attr = 3;
         draw16();
     }
-    if ((p_tired || p_slow) && (frame & 16)) {
+    if ((p_tired || p_slow) && phase == P_FIGHT && (frame & 16)) {
         spr_x = p_x + 14;
         spr_y = p_y + 14;
         spr_tile = SPR_SWEAT;
         spr_attr = 3;
         draw16();
     }
-    spr_bank = landon_chr[p_pose];
-    pose_ptr = landon_poses[p_pose];
+    spr_bank = my.chr[p_pose];
     spr_x = p_x;
     spr_y = p_y;
     spr_attr = p_flip ? 0x40 : 0;
-    draw_pose();
+    draw_me(my.poses[p_pose]);
     if (phase == P_COUNT || (phase == P_KO && result == LOST)) referee();
     end_sprites();
 }
@@ -686,14 +757,17 @@ static void start_round(void) {
     rest(40);
 
     screen_off();
-    load_palettes(landon_palette);
+    load_palettes(my.colors);
     draw_ring();
     draw_hud();
     ring_screen = 0;
     draw_opponent(OPP_READY, 8);
     set_graphics_bank(1, FIGHTER->chr);
+    set_graphics_bank(3, CHR_EFFECTS);
+    set_graphics_bank(5, my.heads);
     pose_shown = OPP_READY;
-    spr_bank = landon_chr[POSE_STAND];
+    dark = 0;
+    spr_bank = my.chr[POSE_STAND];
     show_opponent();
     screen_on();
     split = 60;
@@ -712,7 +786,7 @@ static void play_round(void) {
         }
         if (!paused) {
             ++frame;
-            update_landon();
+            update_player();
             if (phase == P_FIGHT) {
                 play_music(FIGHTER->song);
                 update_opponent();
@@ -753,6 +827,7 @@ static void play_round(void) {
                 }
             }
             show_opponent();
+            set_lights();
         }
         draw_sprites();
         update_hud();
@@ -770,7 +845,7 @@ u8 fight(void) {
         if (result != 255) return result;
         if (round_number < ROUNDS - 1) {
             between_rounds();
-            p_health = p_health > FULL_HEALTH - REST_LANDON ? FULL_HEALTH : p_health + REST_LANDON;
+            p_health = p_health > FULL_HEALTH - REST_PLAYER ? FULL_HEALTH : p_health + REST_PLAYER;
             o_health = o_health > FULL_HEALTH - REST_OPPONENT ? FULL_HEALTH : o_health + REST_OPPONENT;
         }
     }

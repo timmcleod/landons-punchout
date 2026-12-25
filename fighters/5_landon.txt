@@ -1,0 +1,36 @@
+; Landon, when you play as somebody else. Always the last fight.
+name LANDON
+from It's Landon's Punchout
+record 4-0 against these guys
+colors 36 17 28 03 2B
+song champion
+hearts 18
+downs 3
+health 74 58 46
+guard 40
+combo 4
+
+move jab: jab either wind 28 hurt 25 open 56 star 8
+move fake: feint either wind 20
+move swing: hook either wind 30 hurt 32 open 62 star 8
+move throw: jujitsu wind 66 hurt 40 open 78 star 9 noblock
+move curls: taunt wind 44 open 54
+
+calm: high wait 50 jab low wait 40 fake jab high wait 40 swing curls low wait 40 jab high wait 40 throw low wait 40 fake swing
+angry: high wait 40 jab swing low wait 30 fake throw high wait 40 curls jab jab low wait 30 swing fake throw high wait 30 jab swing
+
+[intro]
+LANDON: {name}? I thought we were on the same team.
+PLAYER: Not today, Landon.
+LANDON: Okay, but it's my name on the cartridge.
+[corner1]
+COACH: Landon fakes, jabs, and hooks. All of it! Watch the gloves, not the hair.
+LANDON: It's weird seeing the ring from this side.
+[corner2]
+COACH: When the lights go out, it's jujitsu! You can't block a throw, so get ready and dodge! And when Landon shows off those curls, go for a star!
+LANDON: I used to do this in the gi, {name}. I still have it on under here.
+[beaten]
+LANDON: Good fight, {name}! Best two out of three?
+PLAYER: Only if we get lunch first.
+[won]
+LANDON: Nothing personal, {name}. It's right there in the title.

@@ -22,17 +22,17 @@ angry: low wait 30 frame mew frame high wait 30 jawline frame mirror low wait 20
 
 [intro]
 HEXUMLITE: You are getting frame mogged right now.
-LANDON: Hi, I'm Landon. How's it going?
+PLAYER: Hi, I'm {name}. How's it going?
 HEXUMLITE: ...I did not prepare for that question.
 [corner1]
 COACH: Half of what he throws is a fake. Wait for the glove to come forward!
 HEXUMLITE: Do you even mew?
 [corner2]
-COACH: This is it, Landon! When that jaw lights up, dodge! If he mogs you, you'll freeze. And when he checks his mirror, hit him!
+COACH: This is it, {name}! When that jaw lights up, dodge! If he mogs you, you'll freeze. And when he checks his mirror, hit him!
 HEXUMLITE: So. Um. Do you like... weather?
 [beaten]
 HEXUMLITE: Impossible. I had the better frame.
-LANDON: Good fight. Want to get lunch sometime?
+PLAYER: Good fight. Want to get lunch sometime?
 HEXUMLITE: What do I say? What do people say?
 [won]
 HEXUMLITE: Mogged. Okay. How do I leave a conversation?

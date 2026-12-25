@@ -23,7 +23,7 @@ angry: low wait 40 boot lboot high wait 50 jab whistle wait 30 tow low wait 40 j
 
 [intro]
 SARGE: You're parked in a fire lane.
-LANDON: I walked here.
+PLAYER: I walked here.
 SARGE: Then you're standing in one.
 [corner1]
 COACH: Those wide hooks follow you! Tap Down twice to duck under them.
@@ -33,6 +33,6 @@ COACH: When he blows that whistle, his hands are down. Pop him!
 SARGE: I've towed bigger cars than you.
 [beaten]
 SARGE: Fine. You can have the good spot. Till five.
-LANDON: Worth it.
+PLAYER: Worth it.
 [won]
 SARGE: That'll be forty dollars.

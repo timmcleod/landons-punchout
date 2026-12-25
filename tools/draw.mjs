@@ -50,7 +50,9 @@ export class Canvas {
       const qy = (py + 0.5 - this.pivot[1] - this.move[1]) / this.scale;
       const x = qx * cos + qy * sin + this.pivot[0], y = qy * cos - qx * sin + this.pivot[1];
       const d = shape(x, y) * this.scale;
-      if (d >= 0.1) continue;
+      // Far away, so skip ahead: d shrinks by about 1 per pixel, or at most 3 in
+      // shapes that are not true distances.
+      if (d >= 0.1) { px += Math.max(0, Math.ceil((d - 0.1) / 3) - 1); continue; }
       let c = color;
       if (line && d > 0.1 - width) c = line;
       else if (shade && shape(x + deep * 0.8, y + deep * 0.6) > -width) c = shade;

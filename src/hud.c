@@ -10,8 +10,6 @@
 u8 p_stars, p_hearts, clock_left;
 static u8 shown_p, shown_o, shown_stars, shown_hearts, shown_clock;
 
-static const u8 landon_name[] = { 'L', 'A', 'N', 'D', 'O', 'N', TEXT_END };
-
 static u8 bar_tile(u8 health, u8 i) {
     u8 start = i << 3;
     if (health <= start) return TILE_BAR;
@@ -35,7 +33,7 @@ void draw_hud(void) {
     shown_p = p_health;
     shown_o = o_health;
     shown_stars = shown_hearts = shown_clock = 255;
-    vram_text(TILE_AT(BAR_LEFT, 1), landon_name);
+    vram_text(TILE_AT(BAR_LEFT, 1), my_name);
     vram_text(TILE_AT(BAR_RIGHT + BAR_TILES, 1) - i, name);
     vram_address(TILE_AT(BAR_LEFT, BAR_ROW));
     for (i = 0; i < BAR_TILES; ++i) PPU_DATA = bar_tile(shown_p, i);

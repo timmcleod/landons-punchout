@@ -22,8 +22,8 @@ calm: high wait 50 trick quiz low wait 40 quiz quiz high wait 40 actually trick 
 angry: low wait 30 quiz trick quiz high wait 30 essay quiz actually low wait 20 trick trick final high wait 30 essay essay
 
 [intro]
-PROF: Clear your desk, Landon. This will count for ninety percent of your grade.
-LANDON: Is it open book?
+PROF: Clear your desk, {name}. This will count for ninety percent of your grade.
+PLAYER: Is it open book?
 PROF: It is open glove.
 [corner1]
 COACH: Half of what he throws is a trick question. Wait for the glove to come forward!
@@ -32,6 +32,6 @@ PROF: I did mention this in the syllabus.
 COACH: When he holds up a finger to correct you, correct him first.
 [beaten]
 PROF: Full marks. I shall... round you up.
-LANDON: To the nearest knockout?
+PLAYER: To the nearest knockout?
 [won]
 PROF: See me after class.

@@ -21,7 +21,7 @@ angry: high wait 60 jab wait 40 jab low wait 70 yawn high wait 50 pillow low wai
 
 [intro]
 SNOOZE: Mmf... is it Tuesday?
-LANDON: It's your fight, man. The bell rang ten minutes ago.
+PLAYER: It's your fight, man. The bell rang ten minutes ago.
 SNOOZE: Five more minutes.
 [corner1]
 COACH: Watch his gloves! When one goes back, dodge, then let him have it.
@@ -30,6 +30,6 @@ SNOOZE: Was that the alarm?
 COACH: He yawns like a garage door. Hit him mid-yawn and you'll earn a star. Press Start to throw it!
 [beaten]
 SNOOZE: Finally... a nap... on the floor...
-LANDON: Sweet dreams, buddy.
+PLAYER: Sweet dreams, buddy.
 [won]
 SNOOZE: I won? I thought I was dreaming.

@@ -8,7 +8,7 @@
 #define ROUND_SECONDS 180
 #define CLOCK_TICK     20  /* frames per second on the ring's clock; it runs fast */
 
-/* Landon */
+/* The player */
 #define PUNCH_LANDS     5  /* frames from the button to the hit */
 #define PUNCH_ENDS     15
 #define PUNCH_BLOCKED  24  /* recovering takes longer after hitting a glove */
@@ -47,10 +47,14 @@
 #define STRIKE_FROM    12  /* it can hit while this many are left... */
 #define STRIKE_TO       6  /* ...until this many */
 #define THROW_FLIGHT   14  /* a thrown book is in the air this long first */
-#define DRUM_SLOW      24  /* Landon stays slow this long after the drumming */
+#define BLACKOUT       18  /* jujitsu: nothing but the dark, for this long */
+#define GRIP           40  /* he holds the end of the throw this long */
+#define THROWN         36  /* you are in the air this long... */
+#define THROWN_ENDS    54  /* ...and back on your feet by now */
+#define DRUM_SLOW      24  /* you stay slow this long after the drumming */
 #define BLOCKED_OPEN   30  /* he is open this long after you block */
 #define COMBO_KEEP     24  /* each hit keeps him stunned at least this long */
-#define REST_LANDON    24  /* health back between rounds */
+#define REST_PLAYER    24  /* health back between rounds */
 #define REST_OPPONENT  12
 
 #endif

@@ -21,7 +21,7 @@ angry: high wait 40 quick quick low wait 30 silent deadly debate wait 30 actuall
 
 [intro]
 ZAC: ...
-LANDON: Not a big talker, huh? So, psychology is mostly made up, right?
+PLAYER: Not a big talker, huh? So, psychology is mostly made up, right?
 ZAC: Okay. First of all.
 [corner1]
 COACH: He fakes! If he pulls back and nothing comes, keep your cool. The real one's right behind it.
@@ -31,8 +31,8 @@ COACH: If you hear WELL, ACTUALLY, dodge! You can't block a book that big. But b
 ZAC: Philosophically, did that punch even land?
 [beaten]
 ZAC: ...Good fight.
-LANDON: Hold on. Is that jacket Balenciaga?
+PLAYER: Hold on. Is that jacket Balenciaga?
 ZAC: Thrifted it. Four dollars.
-LANDON: HOW?
+PLAYER: HOW?
 [won]
 ZAC: I had a nine-part rebuttal ready, but the book covers it.

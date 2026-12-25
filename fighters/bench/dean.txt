@@ -23,16 +23,16 @@ angry: low wait 30 expel expel high wait 30 notice diploma low wait 30 jab jab j
 
 [intro]
 DEAN: Four of my best, flat on the canvas. Do you know what I do to troublemakers?
-LANDON: Write a strongly worded letter?
+PLAYER: Write a strongly worded letter?
 DEAN: I AM the letter.
 [corner1]
 COACH: He's fast, but he's not magic. Watch the gloves. Dodge the straight ones, duck the wide ones.
 DEAN: Your financial aid is under review.
 [corner2]
-COACH: This is it, Landon! Save your stars for when he's stunned.
+COACH: This is it, {name}! Save your stars for when he's stunned.
 DEAN: Nobody has ever made it to round three.
 [beaten]
 DEAN: Impossible. Nobody graduates... without going through me...
-LANDON: Yeah. I just did.
+PLAYER: Yeah. I just did.
 [won]
 DEAN: Enjoy your fifth year.

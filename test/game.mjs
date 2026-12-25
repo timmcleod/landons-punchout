@@ -24,8 +24,9 @@ export const MOVE = { kind: 3, noduck: 0x10, noblock: 0x20, feint: 0x40, hook: 0
 const address = (n) => labels[`_${n}`] ?? labels[n] ?? assert.fail(`no label ${n}`);
 
 export class Game {
-  // Starts at the title, or { fighter: 0-4 } goes straight to that fight.
-  constructor({ fighter } = {}) {
+  // Starts at the title, or { fighter: 0-3 } goes straight to that fight, as
+  // player 0 (Landon) to 4.
+  constructor({ fighter, as = 0 } = {}) {
     this.nes = new jsnes.NES({ onFrame: (b) => { this.screen = b; }, emulateSound: false });
     this.nes.loadROM(rom);
     this.held = new Set();
@@ -33,11 +34,20 @@ export class Game {
     this.run(30);
     assert.equal(this.byte('in_title'), 1, 'the title screen comes up');
     if (fighter === undefined) return;
+    this.choose(fighter, as);
+    this.press(START);
+    this.until(() => this.byte('phase') === PHASE.FIGHT, 300);
+  }
+  // From the title to the talking before a fight
+  choose(fighter, as = 0) {
+    this.press(START); this.run(10);
+    assert.equal(this.byte('in_title'), 2, 'then you choose a fighter');
+    for (let i = 0; i < as; i++) this.press(RIGHT);
+    this.press(START); this.run(10);
+    assert.equal(this.byte('in_title'), 3, 'and an opponent');
     for (let i = 0; i < fighter; i++) this.press(RIGHT);
     this.press(START);
     this.until(() => this.byte('in_card'), 60);
-    this.press(START);
-    this.until(() => this.byte('phase') === PHASE.FIGHT, 300);
   }
   until(test, limit) {
     for (let f = 0; !test(); f++) {

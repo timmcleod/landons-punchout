@@ -1,5 +1,7 @@
 ; After the last fight. A blank line starts a new page; at most 6 lines of 28 letters.
-AND SO IT WAS THAT LANDON,
+; {NAME} is whoever you play as.
+AND SO IT WAS
+THAT {NAME},
 WHO ONLY WANTED A GAME,
 SOME QUIET, A CHEAP JACKET,
 AND SOMEONE TO TALK TO,

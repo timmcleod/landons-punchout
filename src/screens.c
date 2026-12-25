@@ -84,29 +84,33 @@ void draw_opponent(u8 pose, u8 column) {
     set_graphics_bank(1, FIGHTER->chr + (pose << 1));
 }
 
-/* Landon's face is 64 sprites: exactly 8 in a row, and every one there is. */
+/* The player's face is up to 64 sprites: exactly 8 in a row, and every one
+   there is. It takes one or two banks of graphics. */
 static void draw_face(u8 mood, u8 left, u8 top) {
-    const u8 *attr = face_attrs[mood];
-    u8 i = 0;
-    spr_bank = CHR_FACES + mood;
+    spr_bank = my.face_chr[mood];
     begin_sprites();
-    spr_y = top - 1;
-    spr_tile = 0;
     spr_x = left;
-    do {
-        spr_attr = *attr++;
-        draw8();
-        ++spr_tile;
-        spr_x += 8;
-        if (!(++i & 7)) {
-            spr_x = left;
-            spr_y += 8;
-        }
-    } while (i < 64);
+    spr_y = top - 1;
+    spr_attr = 0;
+    draw_me(my.faces[mood]);
+    end_sprites();
+}
+
+/* What belongs behind the face: a piece of the ring, unless it is Landon, who
+   sat for a portrait. */
+static void draw_backdrop(u8 left, u8 top) {
+    u8 row, i, tile;
+    if (!me) return;
+    for (row = 1; row < 9; ++row) {
+        vram_address(TILE_AT(0, 0) + ((u16)((top >> 3) + row - 1) << 5) + (left >> 3));
+        tile = row < 6 ? rope_map[row] : 0;
+        for (i = 0; i < 8; ++i) PPU_DATA = tile;
+    }
 }
 
 static void next_frame(void) {
     wait_frame();
+    set_graphics_bank(3, spr_bank + 1);
     read_buttons();
     if (pad_new & PAD_START) skip = 1;
 }
@@ -138,12 +142,12 @@ static void wait_for_button(void) {
 
 /* ---- Talking --------------------------------------------------------------- */
 
-static const u8 name_landon[] = { 'L', 'A', 'N', 'D', 'O', 'N', TEXT_END };
 static const u8 name_coach[] = { 'C', 'O', 'A', 'C', 'H', TEXT_END };
 
 /* Types out pages of speech. A goes faster, then turns the page; Start skips. */
 static void talk(const u8 *text, u8 mood) {
     const u8 *name;
+    const u8 *rest = 0;
     u8 who, c, col, row, n;
 
     skip = 0;
@@ -154,7 +158,7 @@ static void talk(const u8 *text, u8 mood) {
             next_frame();
         }
         who = *text++;
-        name = who == 1 ? name_landon : who == 2 ? FIGHTER->name : name_coach;
+        name = who == 1 ? (const u8 *)my_name : who == 2 ? FIGHTER->name : name_coach;
         for (n = 0; name[n] != TEXT_END; ++n) {}
         vstart(TILE_AT(TEXT_LEFT, NAME_ROW), n + 1);
         for (n = 0; name[n] != TEXT_END; ++n) vput(name[n]);
@@ -162,6 +166,15 @@ static void talk(const u8 *text, u8 mood) {
         col = TEXT_LEFT;
         row = TEXT_ROW;
         while ((c = *text++) != PAGE_END) {
+            if (c == PLAYER_NAME) {
+                rest = text;
+                text = my_nick;
+                continue;
+            }
+            if (c == TEXT_END) {     /* the end of the name: back to the speech */
+                text = rest;
+                continue;
+            }
             if (skip) continue;
             if (c == NEW_LINE) {
                 col = TEXT_LEFT;
@@ -171,7 +184,11 @@ static void talk(const u8 *text, u8 mood) {
             if (c != ' ') {
                 vstart(((u16)row << 5) + 0x2000 + col, 1);
                 vput(c);
-                if (who == 1) draw_face((col & 2) ? MOOD_TALK : mood, FACE_X, FACE_Y);
+                if (who == 1) {
+                    /* Landon's mouth moves. Everyone else nods along. */
+                    if (me) draw_face(mood, FACE_X, FACE_Y + ((col >> 1) & 1));
+                    else draw_face((col & 2) ? MOOD_TALK : mood, FACE_X, FACE_Y);
+                }
                 if (col & 1) blip_sound(who == 2);
                 next_frame();
                 pause(c == '.' || c == '?' || c == '!' ? 12 : c == ',' ? 6 : 1);
@@ -186,8 +203,9 @@ static void talk(const u8 *text, u8 mood) {
 static void begin_card(u8 pose, u8 mood) {
     screen_off();
     clear_screen();
-    load_palettes(face_palette);
+    load_palettes(my.face_colors);
     draw_opponent(pose, 16);
+    draw_backdrop(FACE_X, FACE_Y);
     draw_face(mood, FACE_X, FACE_Y);
 }
 
@@ -201,8 +219,8 @@ static void run_card(const u8 *text, u8 mood) {
 static const u8 text_fight[] = { 'F', 'I', 'G', 'H', 'T', ' ', TEXT_END };
 static const u8 text_vs[] = { 'V', 'S', '.', TEXT_END };
 static const u8 text_end[] = { 'E', 'n', 'd', ' ', 'o', 'f', ' ', 'r', 'o', 'u', 'n', 'd', ' ', TEXT_END };
-static const u8 text_wins[] = { 'L', 'A', 'N', 'D', 'O', 'N', ' ', 'W', 'I', 'N', 'S', '!', TEXT_END };
-static const u8 text_loses[] = { 'L', 'A', 'N', 'D', 'O', 'N', ' ', 'L', 'O', 'S', 'E', 'S', TEXT_END };
+static const u8 text_wins[] = { ' ', 'W', 'I', 'N', 'S', '!', TEXT_END };
+static const u8 text_loses[] = { ' ', 'L', 'O', 'S', 'E', 'S', TEXT_END };
 static const u8 text_decision[] = { 'b', 'y', ' ', 'd', 'e', 'c', 'i', 's', 'i', 'o', 'n', TEXT_END };
 static const u8 text_record[] = { 'R', 'e', 'c', 'o', 'r', 'd', ' ', TEXT_END };
 
@@ -230,24 +248,25 @@ void between_rounds(void) {
 }
 
 void after_fight(u8 won) {
+    const u8 *name;
     u8 mood = won ? MOOD_CHEER : MOOD_TIRED;
     play_music(won ? SONG_WIN : SONG_LOSE);
     begin_card(won ? OPP_DAZED : OPP_WIN, mood);
-    vram_text(TILE_AT(2, 3), won ? text_wins : text_loses);
+    vram_text(TILE_AT(2, 3), my_name);
+    for (name = won ? text_wins : text_loses; *name != TEXT_END; ++name) PPU_DATA = *name;
     if (by_decision) vram_text(TILE_AT(2, 5), text_decision);
     run_card(won ? FIGHTER->beaten : FIGHTER->won, mood);
 }
 
 /* ---- Title and menus -------------------------------------------------------- */
 
-static const u8 bank_list[] = { FIGHTER_BANKS };
-
 static void begin_black(u8 mood, u8 top) {
     screen_off();
     clear_screen();
-    load_palettes(face_palette);
+    load_palettes(my.face_colors);
     vram_address(0x3F00);
     PPU_DATA = 0x0F;
+    draw_backdrop(96, top);
     draw_face(mood, 96, top);
 }
 
@@ -261,31 +280,78 @@ static const u8 title_attrs[4] = { 0xF0, 0x55, 0xA5, 0xAA };
 #define PANEL_ROW  4
 #define PANEL_ROWS 12
 #define LOGO_ROW   7
-#define CHOICE_ROW 18
+#define START_ROW  18
 
-static void show_choice(u8 choice) {
-    const u8 *name;
+/* < NAME > in the middle of a row, with a number in front unless it is 0. */
+static void show_choice(u8 row, u8 number, const u8 *name) {
+    u16 at = TILE_AT(0, 0) + ((u16)row << 5);
     u8 n;
-    set_level_bank(bank_list[choice]);
-    name = FIGHTER->name;
-    fill(TILE_AT(4, CHOICE_ROW), 24);
+    fill(at + 4, 24);
     for (n = 0; name[n] != TEXT_END; ++n) {}
-    vstart(TILE_AT(0, CHOICE_ROW) + ((26 - n) >> 1), n + 6);
+    if (number) n += 2;
+    vstart(at + ((28 - n) >> 1), n + 4);
     vput('<');
     vput(' ');
-    vput('1' + choice);
-    vput(' ');
-    for (n = 0; name[n] != TEXT_END; ++n) vput(name[n]);
+    if (number) {
+        vput('0' + number);
+        vput(' ');
+    }
+    for (; *name != TEXT_END; ++name) vput(*name);
     vput(' ');
     vput('>');
 }
 
-u8 title_screen(void) {
+/* Left and Right change the choice; A or Start takes it, and B goes back. */
+static u8 pick(u8 choice, u8 count, void (*show)(u8 choice)) {
+    show(choice);
+    skip = 0;
+    pad = 0xFF;
+    for (;;) {
+        next_frame();
+        if (skip || (pad_new & PAD_A)) return choice;
+        if (pad_new & PAD_B) return 255;
+        if (pad_new & PAD_RIGHT) choice = choice + 1 < count ? choice + 1 : 0;
+        else if (pad_new & PAD_LEFT) choice = choice ? choice - 1 : count - 1;
+        else continue;
+        blip_sound(0);
+        show(choice);
+    }
+}
+
+#define FACES_ROW    6
+#define FIGHTER_ROW 15
+#define FIRST_ROW   20
+
+static void show_player(u8 who) {
+    u8 row, i;
+    choose_player(who);
+    for (row = 1; row < 6; ++row) {
+        vstart(TILE_AT(12, FACES_ROW - 1) + ((u16)row << 5), 8);
+        for (i = 0; i < 8; ++i) vput(who ? rope_map[row] : ' ');
+    }
+    show_choice(FIGHTER_ROW, 0, my_name);
+    wait_frame();                /* so the face and its colors change together */
+    draw_face(MOOD_SMILE, 96, FACES_ROW << 3);
+    vstart(0x3F11, 15);
+    for (i = 1; i < 16; ++i) vput(my.face_colors[i]);
+    next_frame();
+}
+
+static void show_opponent_name(u8 which) {
+    choose_opponent(which);
+    show_choice(FIRST_ROW, which + 1, FIGHTER->name);
+}
+
+static const u8 text_choose[] = { 'C', 'H', 'O', 'O', 'S', 'E', ' ', 'Y', 'O', 'U', 'R', ' ', 'F', 'I', 'G', 'H', 'T', 'E', 'R', TEXT_END };
+static const u8 text_first[] = { 'F', 'I', 'R', 'S', 'T', ' ', 'O', 'P', 'P', 'O', 'N', 'E', 'N', 'T', TEXT_END };
+
+static void title(void) {
     const u8 *map = logo_map;
-    u8 row, i, choice = 0;
+    u8 row, i;
 
     in_title = 1;
-    set_level_bank(bank_list[0]);
+    choose_player(0);
+    choose_opponent(0);
     play_music(SONG_TITLE);
     begin_black(MOOD_SMILE, 96);
     begin_sprites();             /* no face on this one */
@@ -302,30 +368,44 @@ u8 title_screen(void) {
     }
     map = glove_map;
     for (row = 0; row < 4; ++row) {
-        vram_address((row & 2 ? TILE_AT(28, CHOICE_ROW) : TILE_AT(1, CHOICE_ROW)) + (row & 1 ? 32 : 0));
+        vram_address((row & 2 ? TILE_AT(28, START_ROW) : TILE_AT(1, START_ROW)) + (row & 1 ? 32 : 0));
         for (i = 0; i < 3; ++i) PPU_DATA = *map++;
     }
     vram_address(0x23C0);
     for (i = 0; i < 32; ++i) PPU_DATA = title_attrs[i >> 3];
     vram_text(TILE_AT(12, 3), text_landons);
-    vram_text(TILE_AT(10, 21), text_start);
+    vram_text(TILE_AT(10, START_ROW + 1), text_start);
     set_graphics_bank(1, CHR_LOGO);
     screen_on();
-    show_choice(0);
     skip = 0;
     pad = 0xFF;
-    while (!skip && !(pad_new & PAD_A)) {
-        next_frame();
-        i = choice;
-        if ((pad_new & PAD_RIGHT) && choice + 1 < FIGHTER_COUNT) ++choice;
-        if ((pad_new & PAD_LEFT) && choice) --choice;
-        if (i != choice) {
-            blip_sound(0);
-            show_choice(choice);
-        }
+    while (!skip && !(pad_new & PAD_A)) next_frame();
+}
+
+u8 title_screen(void) {
+    u8 choice, i;
+
+    title();
+    in_title = 2;
+    begin_black(MOOD_SMILE, FACES_ROW << 3);
+    vram_text(TILE_AT(6, 3), text_choose);
+    screen_on();
+    choice = 0;
+    for (;;) {
+        i = pick(choice, PLAYER_COUNT, show_player);
+        if (i == 255) continue;
+        choice = i;
+        in_title = 3;
+        vstart(TILE_AT(9, FIRST_ROW - 2), sizeof(text_first) - 1);
+        for (i = 0; i < sizeof(text_first) - 1; ++i) vput(text_first[i]);
+        i = pick(0, OPPONENTS, show_opponent_name);
+        if (i != 255) break;
+        in_title = 2;
+        fill(TILE_AT(4, FIRST_ROW - 2), 24);
+        fill(TILE_AT(4, FIRST_ROW), 24);
     }
     in_title = 0;
-    return choice;
+    return i;
 }
 
 static const u8 text_again[] = { 'R', 'E', 'M', 'A', 'T', 'C', 'H', '?', TEXT_END };
@@ -361,7 +441,8 @@ u8 try_again(void) {
 
 /* Centered pages from scenes/. */
 static void pages(const u8 *text) {
-    u8 row, n;
+    const u8 *name;
+    u8 row, n, i;
     while (*text != TEXT_END) {
         for (row = 14; row < 28; ++row) {
             fill(TILE_AT(2, 0) + ((u16)row << 5), 29);
@@ -370,8 +451,21 @@ static void pages(const u8 *text) {
         row = 15;
         for (; *text != PAGE_END; row += 2) {
             n = *text++;
+            /* {name} is not counted, since names differ. */
+            for (i = 0; i <= n; ++i) if (text[i] == PLAYER_NAME) {
+                for (name = my_name; *name != TEXT_END; ++name) ++n;
+                break;
+            }
             vstart(((u16)row << 5) + 0x2000 + ((32 - n) >> 1), n);
-            for (; n; --n) vput(*text++);
+            while (n) {
+                if (*text == PLAYER_NAME) {
+                    for (name = my_name; *name != TEXT_END; ++name, --n) vput(*name);
+                    ++text;
+                } else {
+                    vput(*text++);
+                    --n;
+                }
+            }
             next_frame();
             pause(20);
         }

@@ -22,8 +22,8 @@ calm: low wait 60 ladle high wait 50 sample ladle low wait 50 tray order high wa
 angry: high wait 40 ladle ladle low wait 30 sample tray order wait 30 special high wait 40 tray ladle
 
 [intro]
-CHEF: Hungry, Landon? Tonight's special is knuckles.
-LANDON: What was last night's?
+CHEF: Hungry, {name}? Tonight's special is knuckles.
+PLAYER: What was last night's?
 CHEF: Do not ask what was last night's.
 [corner1]
 COACH: He fakes! If he pulls back and nothing comes, keep your cool. The real one's right behind it.
@@ -32,6 +32,6 @@ CHEF: You will finish your plate!
 COACH: You can't block that uppercut. Get out of its way, then feed him four.
 [beaten]
 CHEF: It was... turkey. It was always turkey.
-LANDON: Nobody believed that, Chef.
+PLAYER: Nobody believed that, Chef.
 [won]
 CHEF: Compliments to the chef. That's me.
